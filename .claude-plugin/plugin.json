@@ -42,6 +42,7 @@
     "./skills/workflow/verify",
     "./skills/workflow/wtf",
     "./skills/workflow/handoff",
-    "./skills/workflow/handoff-lpm"
+    "./skills/workflow/handoff-lpm",
+    "./skills/workflow/pr-screenshot-maker"
   ]
 }

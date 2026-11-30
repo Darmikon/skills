@@ -13,7 +13,7 @@ npx skills add Darmikon/skills
 Install all at once:
 
 ```bash
-npx skills add Darmikon/skills --skill ask --skill baby --skill better-docs --skill changelog --skill cleanup --skill commit --skill domain-model --skill explore --skill fix --skill focus --skill grill-me --skill grill-with-docs --skill handoff --skill handoff-lpm --skill how --skill how-to --skill merge --skill output-style --skill output-style-add --skill mockup --skill pr --skill pr-screenshots --skill push --skill rebase --skill rethink --skill scan --skill show-my-branches --skill to-plan --skill to-questionnaire --skill to-spec --skill update-plans --skill verify --skill why --skill wtf --skill zoom-out
+npx skills add Darmikon/skills --skill ask --skill baby --skill better-docs --skill changelog --skill cleanup --skill commit --skill domain-model --skill explore --skill fix --skill focus --skill grill-me --skill grill-with-docs --skill handoff --skill handoff-lpm --skill how --skill how-to --skill merge --skill output-style --skill output-style-add --skill mockup --skill pr --skill pr-screenshot-maker --skill pr-screenshots --skill push --skill rebase --skill rethink --skill scan --skill show-my-branches --skill to-plan --skill to-questionnaire --skill to-spec --skill update-plans --skill verify --skill why --skill wtf --skill zoom-out
 ```
 
 **Claude Code plugin** — a managed, auto-updating bundle you don't edit by hand:
@@ -90,6 +90,7 @@ Switch between styles with `/output-style`; write a new one with `/output-style-
 | mockup | 🧍 | Answer a design question by trying it: a clickable HTML file for logic (in the OS temp folder), or screen variants in the app, removed after the choice | `npx skills add Darmikon/skills --skill mockup` |
 | output-style | 🧍 | Switch instantly by name, or pick from a list | `npx skills add Darmikon/skills --skill output-style` |
 | output-style-add | 🧍 | Create an output style from your description | `npx skills add Darmikon/skills --skill output-style-add` |
+| pr-screenshot-maker | 🤖 | While a visible change is checked in Playwright, Argent or Chrome, takes "before / after" pictures into `~/Desktop/<ticket>-screenshots/` for `pr-screenshots` | `npx skills add Darmikon/skills --skill pr-screenshot-maker --skill pr-screenshots` |
 | rethink | 🤖 | Step back after 3+ failed attempts | `npx skills add Darmikon/skills --skill rethink` |
 | scan | 🧍 | Look for problems without changing anything, on one page; reviews the current branch by default, `deep` scans the whole project: `architecture` (where the code is harder to understand and test than it needs to be), `unused` (dead files, code and packages, via knip), `security` (secrets, dangerous code, holes in packages, via gitleaks, semgrep and audit), `performance` (slow-looking code, measured only after you approve the plan), `docs` (whether the documents tell the truth), `comments` (lying comments, stale TODOs, dead code), `todo`, `tests` (untested parts, empty and flaky tests), `ai` (what code that calls an AI model is missing for production: failures, watching, tests, answer quality, cost, security); `/scan` alone suggests which | `npx skills add Darmikon/skills --skill scan` |
 | to-plan | 🧍 | Shortcut for superpowers `writing-plans`: a spec becomes a step-by-step plan; needs superpowers | `npx skills add Darmikon/skills --skill to-plan` |
