@@ -16,6 +16,7 @@
     "./skills/git/show-my-branches",
     "./skills/git/push",
     "./skills/git/pr",
+    "./skills/git/pr-screenshots",
     "./skills/authoring/better-docs",
     "./skills/workflow/explore",
     "./skills/workflow/ask",

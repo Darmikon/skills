@@ -19,3 +19,7 @@ Reachable only when you type them (`disable-model-invocation: true`; Codex: `pol
 - **[push](./push/SKILL.md)** — Push the current branch; if rejected because the remote moved on, rebase onto it, resolve conflicts, and retry until it lands.
 - **[changelog](./changelog/SKILL.md)** — Generate the PR description from the diff and write it into the open PR (or offer to open one with `pr`).
 - **[pr](./pr/SKILL.md)** — Open a pull request (commit → push → generate the body), or update an existing one's description.
+
+## Model-invoked, changes a pull request when asked
+
+- **[pr-screenshots](./pr-screenshots/SKILL.md)** — `/pr-screenshots`, or the agent reaches for it when you ask to attach screenshots. Pairs the "before / after" pictures in `~/Desktop/<ticket>-screenshots/` (filled by `pr-screenshot-maker`) into labelled sheets, own branch only: it uses just the pictures whose `shots.md` line (`NN | caption | how to get there | repo:branch | snapshot`, the last being the code the "after" shows, noted when it is saved) names this repository and branch, and leaves everything else in the folder alone. It looks at each sheet for private data, uploads the sheets through the pull request page in your Chrome (`gh` cannot upload an image) and writes a `## Screenshots` section into the description. With an empty folder it takes "after" pictures itself and says there is no "before". Ported from a third-party skill, with its picture script fixed.

@@ -144,7 +144,7 @@ PR=$(gh pr view --json number,url,body,state 2>/dev/null)
 
 Only a PR whose `state` is `OPEN` counts. `gh pr view` also returns a merged or closed PR of this branch: treat that as "no open PR" (below), and never rewrite a merged PR's description.
 
-- **An open PR exists** → update its description. Regenerate freely, but **carry over anything a person added** to the old body that isn't the mechanical change list — background/motivation, linked issues (`Closes #123`), migration notes, screenshots or demo links, reviewer checklists. Then overwrite:
+- **An open PR exists** → update its description. Regenerate freely, but **carry over anything a person added** to the old body that isn't the mechanical change list — background/motivation, linked issues (`Closes #123`), migration notes, screenshots or demo links, reviewer checklists. A block between `<!-- pr-screenshots -->` and `<!-- /pr-screenshots -->` is carried over verbatim, markers included. Then overwrite:
   ```bash
   gh pr edit "$(gh pr view --json number -q .number)" --body-file - <<'BODY'
   <the changelog, with the useful old parts merged back in>

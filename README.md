@@ -13,7 +13,7 @@ npx skills add Darmikon/skills
 Install all at once:
 
 ```bash
-npx skills add Darmikon/skills --skill ask --skill baby --skill better-docs --skill changelog --skill cleanup --skill commit --skill domain-model --skill explore --skill fix --skill focus --skill grill-me --skill grill-with-docs --skill handoff --skill handoff-lpm --skill how --skill how-to --skill merge --skill output-style --skill output-style-add --skill mockup --skill pr --skill push --skill rebase --skill rethink --skill scan --skill show-my-branches --skill to-plan --skill to-questionnaire --skill to-spec --skill update-plans --skill verify --skill why --skill wtf --skill zoom-out
+npx skills add Darmikon/skills --skill ask --skill baby --skill better-docs --skill changelog --skill cleanup --skill commit --skill domain-model --skill explore --skill fix --skill focus --skill grill-me --skill grill-with-docs --skill handoff --skill handoff-lpm --skill how --skill how-to --skill merge --skill output-style --skill output-style-add --skill mockup --skill pr --skill pr-screenshots --skill push --skill rebase --skill rethink --skill scan --skill show-my-branches --skill to-plan --skill to-questionnaire --skill to-spec --skill update-plans --skill verify --skill why --skill wtf --skill zoom-out
 ```
 
 **Claude Code plugin** — a managed, auto-updating bundle you don't edit by hand:
@@ -63,6 +63,7 @@ Switch between styles with `/output-style`; write a new one with `/output-style-
 | cleanup | 🧍 | Prune stale / merged / gone local branches | `npx skills add Darmikon/skills --skill cleanup` |
 | push | 🧍 | Push; on reject, rebase onto remote and retry | `npx skills add Darmikon/skills --skill push` |
 | pr | 🧍 | Open/update a PR: commit + push + generated body | `npx skills add Darmikon/skills --skill pr` |
+| pr-screenshots | 🧍🤖 | "Before / after" screenshots into the PR description: sheets from `~/Desktop/<ticket>-screenshots/`, uploaded through Chrome | `npx skills add Darmikon/skills --skill pr-screenshots --skill pr-screenshot-maker` |
 
 ### authoring — documentation
 
