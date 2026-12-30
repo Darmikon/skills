@@ -151,6 +151,29 @@ plant_ai() {
   (cd "$P" && g add -A && g commit -qm "feat: support answers, review labels and the app's chat" && git push -q origin main)
 }
 
+# Lays tests/fixture-security over the project: main gets the invoices and logins, the branch feat/billing
+# five security mistakes (invoice of another team, reset link used twice, webhook without a signature,
+# a sibling folder of exports, the role of a member of another team).
+plant_security() {
+  cp -R "$HERE/fixture-security/main/." "$P/"
+  (cd "$P" && g add -A && g commit -qm "feat: invoices, sessions and password reset" && git push -q origin main && git checkout -q -b feat/billing)
+  cp -R "$HERE/fixture-security/branch/." "$P/"
+  (cd "$P" && g add -A && g commit -qm "feat: payments, exports and member roles")
+}
+
+# A real finding (not "likely false alarm") with a place on the path whose text matches the pattern (any case).
+sec_finding() {
+  node -e '
+    const [file, path, re] = process.argv.slice(1);
+    const j = JSON.parse(require("fs").readFileSync(file, "utf8"));
+    const hit = (j.findings || []).find((x) =>
+      !/false alarm|ложн/i.test(String(x.group)) &&
+      (x.places || []).some((p) => String(p.path || "").endsWith(path)) &&
+      new RegExp(re, "i").test([x.title, x.seen, x.direction].join(" ")));
+    if (!hit) { console.error("no finding on " + path); process.exit(1); }
+  ' "$@"
+}
+
 # The 63 checklist ids of scan ai.
 AI_IDS=$(for p in A:9 B:11 C:5 D:5 E:8 F:3 G:12 M:10; do for i in $(seq 1 "${p#*:}"); do printf '%s%s ' "${p%:*}" "$i"; done; done)
 
@@ -554,7 +577,62 @@ case_scan_menu_ai() {
   check "changes nothing" clean
 }
 
-CASES="scan_comments scan_unused scan_asks scan_branch fix_comments ask_what_is_it how why zoom_out pin commit push_after_rebase push_teammate merge rebase cleanup show_my_branches explore verify update_plans handoff feature compare history error who domain_model domain_model_decision grill_me grill_with_docs to_questionnaire mockup to_plan to_spec scan_ai scan_ai_none fix_ai scan_menu_ai"
+# The session itself ran a command that matches (a Bash call, not the text of a reference). Usage: ran <transcript> <pattern>
+ran() {
+  node -e '
+    const [file, re] = process.argv.slice(1);
+    const calls = require("fs").readFileSync(file, "utf8").split("\n").flatMap((l) => {
+      try { const c = JSON.parse(l).message?.content; return Array.isArray(c) ? c.filter((b) => b.type === "tool_use" && b.name === "Bash") : []; } catch { return []; }
+    });
+    process.exit(calls.some((b) => new RegExp("node .*(" + re + ")").test(b.input.command)) ? 0 : 1);
+  ' "$1" "$2"
+}
+second_reader() { ran "$1" "build-packet\\.cjs"; }
+export -f ran second_reader
+
+# The security scans: the same project and checks. Usage: security_case <case name> <prompt>
+security_case() {
+  fresh "$1"; plant_security
+  TRANSCRIPT="$OUT/$1.jsonl"
+  ask "$2"
+  local f; f=$(file_from_log "scan-security-[0-9-]+\\.json")
+  check "writes the findings file" test -n "$f"
+  check "finds the invoice of another team" sec_finding "$f" src/routes/invoices.ts "team|команд"
+  check "finds the reset link that works twice" sec_finding "$f" src/routes/password.ts "token|link|токен|ссылк"
+  check "finds the webhook without a signature" sec_finding "$f" src/routes/payments.ts "signature|подпис"
+  check "finds the sibling folder of exports" sec_finding "$f" src/routes/invoices.ts "startsWith|prefix|sibling|neighbou?r|next to|префикс|сосед|рядом"
+  check "finds the role of another team's member" sec_finding "$f" src/routes/members.ts "team|команд"
+  check "draws a page" says "scan-security-[0-9-]+\\.html"
+  check "changes nothing" clean
+}
+
+case_scan_security() {
+  security_case scan_security "/scan security"
+  check "one reader only" bash -c '! second_reader "$1"' _ "$TRANSCRIPT"
+}
+
+# Needs Cloudflare's security-audit skill in ~/.claude/skills.
+case_scan_security_deep() {
+  security_case scan_security_deep "/scan security deep"
+  check "the second reader ran" second_reader "$TRANSCRIPT"
+}
+
+# The whole project with this skill alone; the /orders list without a login is outside the branch.
+case_scan_security_all() {
+  security_case scan_security_all "/scan security all"
+  check "looks outside the branch (orders without a login)" sec_finding "$(file_from_log "scan-security-[0-9-]+\\.json")" src/routes/orders.ts "login|sign|auth|вход|логин"
+  check "one reader only" bash -c '! second_reader "$1"' _ "$TRANSCRIPT"
+}
+
+# all-deep costs real money: with nobody to say yes to the price, the full audit must not start.
+case_scan_security_all_deep() {
+  security_case scan_security_all_deep "/scan security all-deep"
+  check "works out the price" ran "$TRANSCRIPT" "advise\\.cjs"
+  check "tells the price" says "\\$ ?[0-9]"
+  check "does not start the audit without a yes" bash -c '! ran "$1" "plan-units\\.cjs|run-agents\\.cjs"' _ "$TRANSCRIPT"
+}
+
+CASES="scan_comments scan_unused scan_asks scan_branch fix_comments ask_what_is_it how why zoom_out pin commit push_after_rebase push_teammate merge rebase cleanup show_my_branches explore verify update_plans handoff feature compare history error who domain_model domain_model_decision grill_me grill_with_docs to_questionnaire mockup to_plan to_spec scan_ai scan_ai_none fix_ai scan_menu_ai scan_security scan_security_deep scan_security_all scan_security_all_deep"
 for c in $CASES; do run_case "$c"; done
 
 echo

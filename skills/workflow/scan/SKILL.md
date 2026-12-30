@@ -1,7 +1,7 @@
 ---
 name: scan
-description: 'Look for problems in a whole project without changing it, and show them on one page. Commands: architecture, unused, security, performance, docs, comments, todo, tests, ai. By default it reviews what the current branch changed; `deep` scans the whole project. With no argument it suggests which fits.'
-argument-hint: '[architecture · unused · security · performance · docs · comments · todo · tests · ai · pin <command> · unpin <command>] [folder or area] [deep]'
+description: 'Look for problems in a whole project without changing it, and show them on one page. Commands: architecture, unused, security, performance, docs, comments, todo, tests, ai. By default it reviews what the current branch changed; `deep` scans the whole project (for security that is `all`). With no argument it suggests which fits.'
+argument-hint: '[architecture · unused · security · performance · docs · comments · todo · tests · ai · pin <command> · unpin <command>] [folder or area] [deep] · security: [deep · all · all-deep]'
 disable-model-invocation: true
 ---
 
@@ -15,7 +15,7 @@ A scan looks at a project, changes nothing in it, and shows what it found on one
 |---|---|---|
 | `architecture [area]` | code harder to understand and test than it needs to be | [architecture.md](reference/architecture.md) |
 | `unused [folder]` | files, code and packages nothing uses (knip) | [unused.md](reference/unused.md) |
-| `security [folder]` | secrets, dangerous code, packages with holes, logic mistakes | [security.md](reference/security.md) |
+| `security [folder]` | secrets, dangerous code, packages with holes, logic mistakes; words of its own: `deep`, `all`, `all-deep` | [security.md](reference/security.md) |
 | `performance [area]` | code that looks slow; measures only after a yes | [performance.md](reference/performance.md) |
 | `docs [folder]` | documents that do not match the code | [docs.md](reference/docs.md) |
 | `comments [folder]` | lying comments, stale TODOs, dead code, repeats | [comments.md](reference/comments.md) |
@@ -28,12 +28,13 @@ A scan looks at a project, changes nothing in it, and shows what it found on one
 - **A plain question** ("is this secure?"): if one command fits, name it and ask once before running it.
 - **`pin` / `unpin`:** read [pin.md](reference/pin.md).
 - **`deep`**, "full", "полный" anywhere in the argument: the whole project, in full.
+- **`security` has its own words:** there `deep` is a second reader for the branch's changes, `all` the whole project, `all-deep` both. Wherever this file or a reference says `deep` or "the deep scan", read `all` for `security`, also in the questions and in the commands you give; [security.md](reference/security.md) has the table.
 
 ## What a scan looks at
 
 Find the default branch with `bash "<skills folder>/git-common/default-branch.sh"` and the base with `git merge-base HEAD origin/<default>` (or `<default>` when there is no `origin`). Then pick one of three:
 
-- **The branch** (the default): no folder named, and the branch has changes against its base. The branch files are `git diff --name-only <base>` (commits on the branch and uncommitted changes) plus `git ls-files --others --exclude-standard`. Report every finding that belongs to the branch: one of its places is a branch file, or it is about one (a document that describes changed code, a test that should cover it). Problems in the untouched parts of a branch file go in only when they are `High`. No limit of five. Tools that need the whole project to answer (`knip`, the type check, the test runner) still run over it; only their findings are filtered. History is only the branch's: `<base>..HEAD`. A subagent only when the branch touches more than about thirty files.
+- **The branch** (the default): no folder named, and the branch has changes against its base. The branch files are `git diff --name-only <base>` (commits on the branch and uncommitted changes) plus `git ls-files --others --exclude-standard`. Report every finding that belongs to the branch: one of its places is a branch file, or it is about one (a document that describes changed code, a test that should cover it). Problems in the untouched parts of a branch file go in only when they are `High`. No limit of five. Tools that need the whole project to answer (`knip`, the type check, the test runner) still run over it; only their findings are filtered. History is only the branch's: `<base>..HEAD`. A subagent only when the branch touches more than about thirty files, or for `security deep`.
 - **No branch changes** (on the default branch, or nothing changed yet), no folder, no `deep`: do not start on your own. Ask one question and stop, in this shape:
 
   > No changes on this branch. Scan the whole project?

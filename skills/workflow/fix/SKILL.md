@@ -1,7 +1,7 @@
 ---
 name: fix
 description: 'Fix what /scan found, after the user approves a numbered plan. docs, comments, todo, unused and tests change files and leave them uncommitted; security, performance and architecture hand the findings to brainstorming; ai fixes the small things itself and hands the big ones to brainstorming. By default it fixes what the current branch changed; `deep` the whole project. Reuses a fresh scan or runs one first.'
-argument-hint: '[docs · comments · todo · unused · tests · security · performance · architecture · ai · pin <command> · unpin <command>] [folder or area] [deep]'
+argument-hint: '[docs · comments · todo · unused · tests · security · performance · architecture · ai · pin <command> · unpin <command>] [folder or area] [deep] · security: [deep · all · all-deep]'
 disable-model-invocation: true
 ---
 
@@ -30,7 +30,7 @@ The skills folder is this skill's base directory with its last name cut off as t
 
 ## 1. The findings
 
-Look in `<tmp>` (`${TMPDIR:-/tmp}` without its trailing slash) for `scan-<command>-<digits>-<digits>.json` files whose `project` is this project's root, and take the newest. It is fresh when its `head` is the current `git rev-parse HEAD`, its `dirty` matches `git status --porcelain | shasum | cut -c1-40` (a clean tree matches `null`), its `folder` covers the one asked for, and its `scope` covers what is asked: `/fix <command>` on a branch with changes takes a `branch` or `deep` scan (from a deep one, only the findings that belong to the branch, as the `scan` skill's "What a scan looks at" says); `/fix <command> deep` takes only a `deep` one; with no branch changes, a `quick` or `deep` one.
+Look in `<tmp>` (`${TMPDIR:-/tmp}` without its trailing slash) for `scan-<command>-<digits>-<digits>.json` files whose `project` is this project's root, and take the newest. It is fresh when its `head` is the current `git rev-parse HEAD`, its `dirty` matches `git status --porcelain | shasum | cut -c1-40` (a clean tree matches `null`), its `folder` covers the one asked for, and its `scope` covers what is asked: `/fix <command>` on a branch with changes takes a `branch` or `deep` scan (from a deep one, only the findings that belong to the branch, as the `scan` skill's "What a scan looks at" says); `/fix <command> deep` takes only a `deep` one; with no branch changes, a `quick` or `deep` one. `security` has the words of the `scan` skill's security reference: `/fix security all` and `all-deep` take only a `deep` scope, and `deep` and `all-deep` only a file that has `second_reader`.
 
 - Fresh: say which scan you use (time, page link) and go on.
 - No fresh scan, no branch changes, no folder and no `deep`: ask the `scan` skill's question for this case (quick or deep, with the time) and stop; do not run a scan unasked.

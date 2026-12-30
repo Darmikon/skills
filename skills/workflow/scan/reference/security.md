@@ -2,6 +2,19 @@
 
 Find leaked secrets, dangerous code, packages with known holes, and logic mistakes tools cannot see.
 
+## The words
+
+`security` has its own words for the scope; they replace the shared `deep`:
+
+| Command | Looks at | Who reads |
+|---|---|---|
+| `/scan security` | the branch's changes | this skill |
+| `/scan security deep` | the branch's changes | this skill and Cloudflare's `security-audit` |
+| `/scan security all` ("full", "полный", "весь проект") | the whole project, what the `scan` skill calls Deep | this skill |
+| `/scan security all-deep` ("all deep") | the whole project | this skill and Cloudflare's full audit, after a yes to its price |
+
+With `deep` or `all-deep`, read [security-deep.md](security-deep.md) first. Without them, do not read it, do not look for `security-audit` and do not start it.
+
 ## Never show a secret
 
 A found password, key or token never appears in full on the page, in the chat or copied out of the temp files: only its first 4 characters, then `…`, and its kind ("AWS key", "JWT secret").
@@ -10,7 +23,7 @@ A found password, key or token never appears in full on the page, in the chat or
 
 `gitleaks` and `semgrep` are needed on the machine, not in the project. For each one missing:
 
-- macOS with Homebrew: say in one line that you install it (Homebrew may update Python too), then `brew install gitleaks` / `brew install semgrep`. The only install this skill does; never into the project.
+- macOS with Homebrew: say in one line that you install it (Homebrew may update Python too), then `brew install gitleaks` / `brew install semgrep`. Never into the project.
 - No Homebrew: `pipx install semgrep` (or `python3 -m pip install --user semgrep`); for `gitleaks`, stop and give https://github.com/gitleaks/gitleaks/releases.
 - Install failed or refused: go on; the page says which part did not run.
 
@@ -70,7 +83,7 @@ From the entry points (routes, handlers, queue consumers, webhooks), follow the 
 
 A worry you could not confirm is at most `Low`, marked as a guess.
 
-## 6. Check each tool finding
+## 6. Check each finding of a tool or the second reader
 
 - **Real:** the code does what the rule warns about, in code that runs.
 - **Real, not reached:** not reached today (typically a package part nothing imports). Keeps its severity and count, with "not reached: <why>" on the card; a good top pick when the fix is a small version bump.
@@ -78,9 +91,9 @@ A worry you could not confirm is at most `Low`, marked as a guess.
 
 ## 7. The page
 
-Header: the project, the date, the tool versions (`gitleaks version`, `semgrep --version`, the audit command), the parts that did not run and why, the folder if any. Summary row: real findings (reached or not) by `Critical`, `High`, `Medium`, `Low`, then likely false alarms.
+Header: the project, the date, the tool versions (`gitleaks version`, `semgrep --version`, the audit command), with `deep` or `all-deep` whether the second reader ran, the parts that did not run and why, the folder if any. Summary row: real findings (reached or not) by `Critical`, `High`, `Medium`, `Low`, then likely false alarms.
 
-One card per real finding, most serious first: the hole in plain words as title ("Webhook body used before the signature check"); badges for severity, source (`gitleaks`, `semgrep`, `audit`, `reading`) and "not reached"; the path tile with the line (for a secret, current code or history only, and the commit); one sentence on what an attacker could get, no attack steps; one sentence of direction, no code.
+One card per real finding, most serious first: the hole in plain words as title ("Webhook body used before the signature check"); badges for severity, source (`gitleaks`, `semgrep`, `audit`, `reading`, `security-audit`) and "not reached"; the path tile with the line (for a secret, current code or history only, and the commit); one sentence on what an attacker could get, no attack steps; one sentence of direction, no code.
 
 Likely false alarms: one folded `lines` section at the end, each with its reason.
 
